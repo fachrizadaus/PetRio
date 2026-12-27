@@ -5,8 +5,8 @@ var scl = 40;
 var boardW = 1200;
 var boardH = 600;
 
-// Same as --body in style.css
-var NUMBER_FONT = 'ui-rounded, "SF Pro Rounded", "Nunito", "Arial Rounded MT Bold", Verdana, sans-serif';
+// Same as --font in style.css
+var NUMBER_FONT = '"Baloo 2", ui-rounded, Verdana, sans-serif';
 
 var MAX_LIVES = 3;
 

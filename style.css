@@ -1,6 +1,7 @@
 @font-face {
-  font-family: "Polygon Party";
-  src: url("assets/font/polypty.otf") format("opentype");
+  font-family: "Baloo 2";
+  src: url("assets/font/baloo2.woff2") format("woff2");
+  font-weight: 400 800;
   font-display: swap;
 }
 
@@ -13,9 +14,7 @@
   --sun: #ffd23f;
   --white: #fff;
 
-  /* Display is for words only: its 0 and minus are hard to read in a sum */
-  --display: "Polygon Party", ui-rounded, "Arial Rounded MT Bold", sans-serif;
-  --body: ui-rounded, "SF Pro Rounded", "Nunito", "Arial Rounded MT Bold", Verdana, sans-serif;
+  --font: "Baloo 2", ui-rounded, Verdana, sans-serif;
 }
 
 * {
@@ -33,7 +32,7 @@ body {
   overflow: hidden;
   background: var(--hedge);
   color: var(--white);
-  font: 600 18px/1.4 var(--body);
+  font: 600 18px/1.4 var(--font);
 }
 
 p,
@@ -124,7 +123,7 @@ ul {
 .stats strong,
 .final strong {
   display: inline-block;
-  font: 800 26px/1 var(--body);
+  font: 800 26px/1 var(--font);
   vertical-align: -2px;
 }
 
@@ -179,11 +178,11 @@ ul {
   margin-right: -1px;
   background: url("assets/img/snake.png") calc(var(--s) * -1.07) 0 / calc(var(--s) * 3.144) 100% no-repeat;
   color: var(--white);
-  font: 800 calc(var(--s) * 0.56) / 1 var(--body);
+  font: 800 calc(var(--s) * 0.56) / 1 var(--font);
 }
 
 #title .seg {
-  font: 400 calc(var(--s) * 0.56) / 1 var(--display);
+  font-size: calc(var(--s) * 0.72);
 }
 
 .seg.long {
@@ -213,7 +212,7 @@ button {
   border-radius: 14px;
   background: var(--hedge-dark);
   color: var(--white);
-  font: 600 18px/1 var(--body);
+  font: 600 18px/1 var(--font);
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -232,7 +231,7 @@ button.main {
   min-width: 220px;
   background: var(--sun);
   color: var(--hedge-dark);
-  font: 400 28px/1 var(--display);
+  font: 800 28px/1 var(--font);
 }
 
 button.main:disabled {
@@ -272,7 +271,7 @@ kbd {
   padding: 3px 7px;
   border: 1.5px solid currentColor;
   border-radius: 6px;
-  font: 700 13px/1 var(--body);
+  font: 700 13px/1 var(--font);
 }
 
 .touch kbd {
@@ -410,7 +409,7 @@ body:not(.touch) .icon {
 }
 
 .screen h2 {
-  font: 400 clamp(40px, 9vw, 72px) / 1 var(--display);
+  font: 800 clamp(44px, 9vw, 76px) / 1 var(--font);
 }
 
 .rules {
