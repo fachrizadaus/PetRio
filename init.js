@@ -1,55 +1,34 @@
-let bg;
-
 var canvas;
-var x = 1200;
-var y = 600;
+var scl = 40;
+
+// Board size in game pixels. Portrait screens get a taller board (see chooseBoard).
+var boardW = 1200;
+var boardH = 600;
+
+// Same as --font in style.css
+var NUMBER_FONT = '"Baloo 2", ui-rounded, Verdana, sans-serif';
+
+var MAX_LIVES = 3;
+
+// start -> ready -> playing -> over. "ready" waits for the player to steer:
+// at the beginning, when a question appears, after a wrong answer and after a pause.
+var state = "start";
 
 var snake;
-var scl = 40;
 var food;
+var poison; // The wrong answer, null while eating normal apples
+var lives = MAX_LIVES;
+var best = Number(readSaved("petrio-best")) || 0;
+var topLevel = 1; // Highest level this game, so dropping back and up again stays quiet
+var apples = 0; // Eaten since the last question
+var question = null;
+var solved = null; // Last question, shown with its answer until the next apple
 
-var directionState = "RIGHT"; // IF CHANGE THIS, DON'T FORGET TO CHANGE X and Y SPEED ON SNAKE.JS
-
-var fps = 10;
-var getFPS = [];
-var newFPS = [];
-
-let eyeSprite, eyeData;
 let appleSprite, appleData;
-let snakeSprite, snakeData;
-let animation = [];
-let animSnake = [];
-
-var quizTime = [];
-var isQuiz = false;
-var answer = false;
-
-var theQ = [];
-
-var takePoison = [];
-
-// TODO : Make Moving Queue For Buffer The Step Of Snake
+let appleFrames = [];
 
 function preload() {
-    // Sound
-    soundFormats("ogg", "mp3");
-    mainSound = loadSound("assets/sound/snake.mp3");
+  appleData = loadJSON("json/apple.json");
 
-    // Font
-    fontGomarice = loadFont("assets/font/polypty.otf");
-
-    // Image
-    bg = loadImage("assets/img/bg3.png");
-    apple = loadImage("assets/img/apple.png");
-    racun = loadImage("assets/img/racun.png");
-
-    // Sprite Data JSON
-    eyeData = loadJSON('json/eyes.json');
-    appleData = loadJSON("json/apple.json");
-    snakeData = loadJSON('json/snake.json');
-
-    // Sprite Image
-    eyeSprite = loadImage('assets/img/blink.png');
-    appleSprite = loadImage('assets/img/apples.png');
-    snakeSprite = loadImage('assets/img/snake.png');
+  appleSprite = loadImage("assets/img/apples.png");
 }

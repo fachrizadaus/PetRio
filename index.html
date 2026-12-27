@@ -1,41 +1,120 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="prop/img/snake.png">
-    <title>Snake Game Classic</title>
-
-    <style>
-      body {
-        padding-left: 6%;
-        padding-right: 6%;
-        padding-top: 1.5%;
-        padding-bottom: 1%;
-        margin: 0;
-        background-color: #965728;
-      }
-    </style>
-
-    <!-- Addons -->
-    <script src="https://petrio.vercel.app/assets/p5.js"></script>
-    <script src="https://petrio.vercel.app/assets/addons/p5.dom.js"></script>
-    <script src="https://petrio.vercel.app/assets/addons/p5.sound.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#17603a" />
+    <link rel="icon" href="prop/img/snake.png" />
+    <link rel="stylesheet" href="style.css" />
+    <title>PetRio: the math snake game</title>
   </head>
-  
+
   <body>
-    <!-- Audio -->
-    <!-- Load Audio Done by Sketch -->
+    <div id="app" inert>
+      <header id="hud">
+        <div class="stats">
+          <p>Score <strong id="score">0</strong></p>
+          <p>Level <strong id="level">1</strong></p>
+        </div>
 
-    <!-- Game Alert -->
-    <link rel="stylesheet" href="https://petrio.vercel.app/assets/dist/Animate.css">
-    <link rel="stylesheet" href="https://petrio.vercel.app/assets/dist/sweetalert2.min.css">
-    <script src="https://petrio.vercel.app/assets/dist/sweetalert2.all.min.js"></script>
+        <!-- Five body segments: they fill up with apples, then show the question -->
+        <div id="question" class="snake" role="img" aria-label="">
+          <span class="seg tail"></span>
+          <span class="seg"></span>
+          <span class="seg"></span>
+          <span class="seg"></span>
+          <span class="seg"></span>
+          <span class="seg"></span>
+          <span class="seg head"></span>
+        </div>
 
-    <!-- Game Component -->
-    <script src="https://petrio.vercel.app/init.js" charset="utf-8"></script>
-    <script src="https://petrio.vercel.app/sprite.js" charset="utf-8"></script>
-    <script src="https://petrio.vercel.app/sketch.js" charset="utf-8"></script>
-    <script src="https://petrio.vercel.app/snake.js" charset="utf-8"></script>
+        <div class="controls">
+          <div id="lives" role="img" aria-label="3 lives left">
+            <img src="assets/img/apple.png" alt="" />
+            <img src="assets/img/apple.png" alt="" />
+            <img src="assets/img/apple.png" alt="" />
+          </div>
+          <button id="mute" class="icon" type="button" aria-label="Sound" aria-pressed="true" aria-keyshortcuts="M">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="solid" d="M3 9v6h4l5 5V4L7 9z" />
+              <path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18 5.5a9 9 0 0 1 0 13" />
+              <path class="off" d="M16 9l6 6M22 9l-6 6" />
+            </svg>
+            <kbd aria-hidden="true">M</kbd>
+          </button>
+          <button id="pause" class="icon" type="button" aria-label="Pause" aria-keyshortcuts="Space">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="solid" d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
+            <kbd aria-hidden="true">Space</kbd>
+          </button>
+        </div>
+
+        <p id="status" role="status"></p>
+      </header>
+
+      <main id="stage">
+        <div id="board"></div>
+        <p id="level-up" role="status"></p>
+      </main>
+
+      <div id="pad">
+        <button class="up" data-x="0" data-y="-1" type="button" aria-label="Up">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7" /></svg>
+        </button>
+        <button class="left" data-x="-1" data-y="0" type="button" aria-label="Left">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <button class="down" data-x="0" data-y="1" type="button" aria-label="Down">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg>
+        </button>
+        <button class="right" data-x="1" data-y="0" type="button" aria-label="Right">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <section id="screen-start" class="screen" aria-labelledby="title">
+      <h1 id="title" class="snake" aria-label="PetRio">
+        <span class="seg tail"></span>
+        <span class="seg on">P</span>
+        <span class="seg on">e</span>
+        <span class="seg on">t</span>
+        <span class="seg on">R</span>
+        <span class="seg on">i</span>
+        <span class="seg on">o</span>
+        <span class="seg head"></span>
+      </h1>
+      <ul class="rules">
+        <li>Eat 5 apples to fill the snake and get a math question.</li>
+        <li>Eat the right answer to grow. A wrong one costs a life.</li>
+        <li>Stay away from the edge and your own tail.</li>
+      </ul>
+      <button id="play" class="main" type="button" disabled>Loading…</button>
+      <p class="keys">Steer with the arrow keys or WASD</p>
+      <p class="swipes">Swipe or tap the arrows to steer</p>
+      <p id="start-best" hidden></p>
+    </section>
+
+    <section id="screen-pause" class="screen" aria-labelledby="pause-title" hidden>
+      <h2 id="pause-title">Paused</h2>
+      <button id="resume" class="main" type="button" aria-keyshortcuts="Space">Keep playing <kbd aria-hidden="true">Space</kbd></button>
+      <button id="restart" type="button" aria-keyshortcuts="R">Start over <kbd aria-hidden="true">R</kbd></button>
+    </section>
+
+    <section id="screen-over" class="screen" aria-labelledby="over-title" hidden>
+      <h2 id="over-title">Game over</h2>
+      <p id="over-reason"></p>
+      <p class="final">Score <strong id="final-score">0</strong></p>
+      <p id="final-best"></p>
+      <button id="again" class="main" type="button" aria-keyshortcuts="R">Play again <kbd aria-hidden="true">R</kbd></button>
+    </section>
+
+    <script src="assets/p5.min.js"></script>
+    <script src="sound.js"></script>
+    <script src="init.js"></script>
+    <script src="quiz.js"></script>
+    <script src="snake.js"></script>
+    <script src="sketch.js"></script>
+    <script src="ui.js"></script>
+    <script src="input.js"></script>
   </body>
 </html>

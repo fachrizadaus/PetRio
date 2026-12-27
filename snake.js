@@ -1,128 +1,96 @@
-function Snake() {
-	mainSound.play();
-	mainSound.loop();
-	mainSound.setVolume(0.2);
+// Snake state and rules. No p5 calls here, so this file can be tested with Node.
 
-	this.x = 0;
-	this.y = 0;
+function Snake(boardW, boardH, scl) {
+  this.score = 0;
+  this.total = 3; // Body segments, not counting the head
 
-	this.xspeed = 1;
-	this.yspeed = 0;
+  // Start on the left, facing right, with the body behind the head
+  this.x = 4 * scl;
+  this.y = Math.floor(boardH / scl / 2) * scl;
+  this.xspeed = 1;
+  this.yspeed = 0;
 
-	this.score = 0;
-	this.total = 3;
+  this.tail = []; // Oldest segment first
+  for (var i = this.total; i > 0; i--) {
+    this.tail.push({ x: this.x - i * scl, y: this.y });
+  }
 
-	this.tail = [];
+  this.before = null; // Cells before the last move, so drawing can slide between them
 
-	for (var i = this.total - 1; i >= 0; i--) {
-		this.tail.unshift({
-			x: i,
-			y: 0
-		});
-	}
+  // Turns wait here so two quick key presses can't fold the snake onto itself
+  this.turns = [];
 
-	var headColor = "#ff0050";
+  this.direction = function (x, y) {
+    var last = this.turns[this.turns.length - 1] || {
+      x: this.xspeed,
+      y: this.yspeed,
+    };
+    var sameAxis = (x !== 0) === (last.x !== 0);
+    if (sameAxis || this.turns.length >= 2) return;
+    this.turns.push({ x: x, y: y });
+  };
 
-	this.crash = function () {
-		for (var i = 0; i < this.tail.length; i++) {
-			var pos = this.tail[i];
-			var distance = dist(this.x, this.y, pos.x, pos.y);
-			if (distance < 1 || takePoison.length == 3) {
-				Swal.fire({
-					title: "GAME OVER",
-					text: "Your Score : " + this.score,
-					showCancelButton: true,
-					confirmButtonText: "Restart?",
-					cancelButtonText: "Nope",
-					animation: false,
-					customClass: {
-						popup: "animated rubberBand"
-					}
-				}).then(result => {
-					if (result.value) {
-						window.location.href = "https://petrio.vercel.app";
-					} else {
-						/*TODO : Create starting page and then redirect to it !!!! */
-					}
-				});
+  // Moves one cell. Returns false, without moving, if that would hit a wall or the body.
+  this.move = function () {
+    var turn = this.turns.shift();
+    if (turn) {
+      this.xspeed = turn.x;
+      this.yspeed = turn.y;
+    }
 
-				this.total = 3;
-				this.score = 0;
-				this.tail = [];
+    var nextX = this.x + this.xspeed * scl;
+    var nextY = this.y + this.yspeed * scl;
 
-				this.direction(0, 0);
-				directionState = "STOP";
-				mainSound.stop();
-				if (mainSound.isLooping()) {
-					mainSound.noLoop();
-					mainSound.stop();
-				}
-			}
-		}
-	};
+    if (nextX < 0 || nextY < 0 || nextX >= boardW || nextY >= boardH) {
+      return false;
+    }
 
-	this.drawSnake = function () {
-		console.log("Snake Direction:" + directionState)
-		for (var i = 0; i < this.tail.length; i++) {
-			push();
-			fill(255 - i * 5, 150, 255 - i * 5);
-			rect(this.tail[i].x, this.tail[i].y, scl, scl);
-			// image(animSnake[1], this.tail[i].x, this.tail[i].y, scl, scl);
-			pop();
-		}
-		push();
-		fill(headColor);
-		rect(this.x, this.y, scl, scl);
-		// image(animSnake[2], this.x, this.y, scl, scl);
-		pop();
-	};
+    var before = this.cells();
+    var body = before.slice();
+    while (body.length > this.total) {
+      body.shift();
+    }
+    for (var i = 0; i < body.length; i++) {
+      if (body[i].x === nextX && body[i].y === nextY) return false;
+    }
 
-	this.core = function () {
-		for (var i = 0; i < this.tail.length - 1; i++) {
-			this.tail[i] = this.tail[i + 1];
-		}
-		if (this.total >= 0) {
-			this.tail[this.total - 1] = createVector(this.x, this.y);
-		}
+    this.before = before;
+    this.tail = body;
+    this.x = nextX;
+    this.y = nextY;
+    return true;
+  };
 
-		this.x = this.x + this.xspeed * scl;
-		this.y = this.y + this.yspeed * scl;
+  this.isAt = function (pos) {
+    return this.x === pos.x && this.y === pos.y;
+  };
 
-		this.x = constrain(this.x, 0, width - scl);
-		this.y = constrain(this.y, 0, height - scl);
-	};
+  this.covers = function (pos) {
+    return (
+      this.isAt(pos) ||
+      this.tail.some(function (part) {
+        return part.x === pos.x && part.y === pos.y;
+      })
+    );
+  };
 
-	this.getFood = function (pos) {
-		var checkPos = dist(this.x, this.y, pos.x, pos.y);
-		if (checkPos < 1) {
-			this.total = this.total + 1;
-			this.score = this.score + 1;
-			// this.total++;
-			// this.score++;
-			return true;
-		} else {
-			return false;
-		}
-	};
+  // Every cell from the tail to the head
+  this.cells = function () {
+    return this.tail.concat({ x: this.x, y: this.y });
+  };
 
-	this.getPoison = function (pos) {
-		var checkPos = dist(this.x, this.y, pos.x, pos.y);
-		if (checkPos < 1) {
-			this.total = this.total - 3;
-			this.score = this.score - 3;
-			// this.score--;
-			// this.total--;
-			for (var i = 0; i < 3; i++) {
-				this.tail.shift();
-			}
-			return true;
-		} else {
-			return false;
-		}
-	};
+  this.grow = function (amount) {
+    this.total += amount;
+    this.score += amount;
+  };
 
-	this.direction = function (x, y) {
-		this.xspeed = x;
-		this.yspeed = y;
-	};
+  this.shrink = function (amount) {
+    this.total = Math.max(3, this.total - amount);
+    this.score = Math.max(0, this.score - amount);
+    this.tail = this.tail.slice(-this.total);
+  };
+}
+
+if (typeof module !== "undefined") {
+  module.exports = Snake;
 }
