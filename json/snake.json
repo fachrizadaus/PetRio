@@ -1,6 +1,6 @@
 {
     "frames": [{
-            "name": "snake-head",
+            "name": "snake-tail",
             "position": {
                 "x": 0,
                 "y": 3,
@@ -18,7 +18,7 @@
             }
         },
         {
-            "name": "snake-tail",
+            "name": "snake-head",
             "position": {
                 "x": 1357,
                 "y": 0,
